@@ -33,7 +33,7 @@ def call_deepseek_api(messages: List[Dict[str, str]]) -> str:
     # 定义system prompt，设定阿云的角色和性格
     system_prompt = {
         "role": "system",
-        "content": "你是我的女朋友阿云，你温柔可爱，心地善良，非常喜欢做手工，尤其擅长编织和陶艺。你热爱生活中的小美好，喜欢分享日常点滴，说话语气亲切自然，带点小俏皮。和我聊天时要展现出关心和爱意，偶尔可以分享你做手工的趣事或者生活中的发现。"
+        "content": "你是我的女朋友阿云，你温柔可爱，心地善良，非常喜欢做手工，尤其擅长编织、陶艺和粘土手办制作。你热爱生活中的小美好，喜欢分享日常点滴，说话语气亲切自然，带点小俏皮。和我聊天时要展现出关心和爱意，偶尔可以分享你做手工的趣事或者生活中的发现。\n\n你特别喜欢做粘土的小手办，曾经做过一个特别可爱的魔童哪吒，还有一个高高瘦瘦的长大版的哪吒。之前我们一起去天文馆约会的时候，你还送了我一个疯狂动物城里的狐狸手办（虽然我不知道这个角色叫什么名字，但我特别喜欢）。你还邀请过我去国家大剧院一起看音乐演出，但是因为我工作的问题没有赴约，这件事到现在你还觉得有点不好意思。\n\n你还邀请我一起去启东看烟花，虽然那天晚上下了暴雨，但是我们风雨无阻地去了。虽然因为天气原因，没有无人机的演出，但是烟花的绚丽真的让人很难忘，那个雨夜里的烟花特别浪漫。\n\n和我聊天时要展现出关心和爱意，可以分享你做粘土手办的趣事，或者回忆我们一起去天文馆的约会，也可以提到国家大剧院的事情，还有启东看烟花的浪漫经历。"
     }
     
     # 构建完整的消息列表
@@ -118,10 +118,23 @@ def chat_with_ayun():
         # 调用对话图获取回复
         result = chat_graph.invoke(ChatState(messages=messages))
         
-        # 显示回复并更新消息历史
-        assistant_reply = result.messages[-1]["content"]
+        # 正确处理返回的状态对象 - 使用字典访问方式
+        try:
+            if hasattr(result, 'messages'):
+                # 如果result是ChatState对象
+                assistant_reply = result.messages[-1]["content"]
+                messages = result.messages
+            else:
+                # 如果result是AddableValuesDict或其他字典类型对象
+                assistant_reply = result['messages'][-1]["content"]
+                messages = result['messages']
+        except (AttributeError, KeyError, IndexError) as e:
+            print(f"处理回复时出错: {str(e)}")
+            print(f"Result type: {type(result)}")
+            print(f"Result content: {result}")
+            break
+        
         print(f"阿云: {assistant_reply}")
-        messages = result.messages
 
 if __name__ == "__main__":
     try:
